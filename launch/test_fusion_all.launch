@@ -1,0 +1,25 @@
+<launch>
+  <!-- Conversor de GPS (precisamos para o modo 3) -->
+  <node pkg="localizacao_husky_robotica" type="gps_to_odom.py" name="gps_to_odom" output="screen" />
+
+  <!-- Nó do Filtro de Kalman - MODO 1 (Apenas Odometria) -->
+  <node pkg="robot_localization" type="ekf_localization_node" name="ekf_mode1" clear_params="true" output="log">
+    <rosparam command="load" file="$(find localizacao_husky_robotica)/config/ekf_odom.yaml" />
+    <remap from="odometry/filtered" to="/odometry/filtered_mode1"/>
+  </node>
+
+  <!-- Nó do Filtro de Kalman - MODO 2 (Odometria + IMU) -->
+  <node pkg="robot_localization" type="ekf_localization_node" name="ekf_mode2" clear_params="true" output="log">
+    <rosparam command="load" file="$(find localizacao_husky_robotica)/config/ekf_odom_imu.yaml" />
+    <remap from="odometry/filtered" to="/odometry/filtered_mode2"/>
+  </node>
+
+  <!-- Nó do Filtro de Kalman - MODO 3 (Odometria + IMU + GPS) -->
+  <node pkg="robot_localization" type="ekf_localization_node" name="ekf_mode3" clear_params="true" output="log">
+    <rosparam command="load" file="$(find localizacao_husky_robotica)/config/ekf_odom_imu_gps.yaml" />
+    <remap from="odometry/filtered" to="/odometry/filtered_mode3"/>
+  </node>
+  
+  <!-- Avaliador de métricas unificado e gerador de gráficos -->
+  <node pkg="localizacao_husky_robotica" type="evaluate_metrics_all.py" name="evaluate_metrics_all" output="screen" required="true" />
+</launch>
